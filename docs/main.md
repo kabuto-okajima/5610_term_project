@@ -22,7 +22,7 @@ This project investigates whether topology knowledge increases the impact of com
   - Global topology-aware compromise (upper-bound baseline).
 - **Configurations:** Different mesh degrees and network topologies.
 
-> When the network employs 13-of-19 quorum, it needs to wait for at lest 7 nodes. So, if Eve wants to corrupt the network, she would need 7 node compromises.
+> When the network employs 13-of-19 quorum, it needs to wait for at lest 13 nodes. So, if Eve wants to corrupt the network, she would need 7 node compromises.
 > However, it may only need fewer nodes depending on the network configuration. This project will investigate this hypothesis.
 
 ### Evaluation Metrics
