@@ -1,5 +1,6 @@
 """Run one honest 19-node experiment and record observed quorum latency."""
 
+import argparse
 import csv
 from pathlib import Path
 import queue
@@ -16,12 +17,18 @@ QUORUM_TIMEOUT_SECONDS = 5
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--neighbors", type=int, choices=range(2, len(NODE_IDS), 2), default=len(NODE_IDS) - 1,
+        help="total direct neighbors per node, split equally on both sides of the ring (default: %(default)s)",
+    )
+    neighbors = parser.parse_args().neighbors
     project = Path(__file__).resolve().parent
     with tempfile.TemporaryDirectory(prefix="gossipsub-") as directory:
         binary = prepare_run(project, directory)
         network = NodeNetwork()
         try:
-            network.start(binary, directory)
+            network.start(binary, directory, neighbors)
             print(f"{len(NODE_IDS)} nodes ready; warming up for {WARMUP_SECONDS} seconds.", flush=True)
             time.sleep(WARMUP_SECONDS)
 
@@ -53,7 +60,7 @@ class NodeNetwork:
         self.output = queue.Queue()
         self.last_lines = {}
 
-    def start(self, binary, directory):
+    def start(self, binary, directory, neighbors):
         addresses = {}
         ready = set()
         deadline = time.monotonic() + STARTUP_TIMEOUT_SECONDS
@@ -69,9 +76,14 @@ class NodeNetwork:
             elif line == "Ready":
                 ready.add(name)
 
-        # Each new node connects to the peers started before it.
-        for name in NODE_IDS:
-            self._launch_node(binary, directory, name, addresses.values())
+        # The later node dials each ring edge once, including edges across S and A.
+        for index, name in enumerate(NODE_IDS):
+            peers = []
+            for previous, peer in enumerate(NODE_IDS[:index]):
+                gap = index - previous
+                if min(gap, len(NODE_IDS) - gap) <= neighbors // 2:
+                    peers.append(addresses[peer])
+            self._launch_node(binary, directory, name, peers, neighbors)
             while name not in addresses:
                 read_startup_message()
                 print(f"name={name} ready={len(ready)}/{len(NODE_IDS)} addresses={len(addresses)}/{len(NODE_IDS)}", flush=True)
@@ -109,8 +121,8 @@ class NodeNetwork:
                 process.wait()
             process.stdin.close()
 
-    def _launch_node(self, binary, directory, name, peers):
-        command = [binary, "-id", name]
+    def _launch_node(self, binary, directory, name, peers, neighbors):
+        command = [binary, "-id", name, "-ready-peers", str(neighbors)]
         for address in peers:
             command.extend(["-peer", address])
         process = subprocess.Popen(

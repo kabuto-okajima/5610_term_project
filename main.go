@@ -21,6 +21,7 @@ import (
 func main() {
 	setup := flag.Bool("setup", false, "Create the 19 signing keys")
 	signer := flag.String("id", "A", "Signer ID: A through S")
+	readyPeers := flag.Int("ready-peers", nodeCount-1, "Number of subscribed peers required for readiness")
 	var addresses []string
 	flag.Func("peer", "Peer address; may be repeated", func(address string) error {
 		addresses = append(addresses, address)
@@ -35,12 +36,15 @@ func main() {
 	}
 	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer stop()
-	if err := runNode(ctx, *signer, addresses); err != nil && ctx.Err() == nil {
+	if err := runNode(ctx, *signer, addresses, *readyPeers); err != nil && ctx.Err() == nil {
 		log.Fatal(err)
 	}
 }
 
-func runNode(ctx context.Context, signer string, addresses []string) error {
+func runNode(ctx context.Context, signer string, addresses []string, readyPeers int) error {
+	if readyPeers < 1 || readyPeers >= nodeCount {
+		return fmt.Errorf("ready-peers must be between 1 and %d", nodeCount-1)
+	}
 	privateKey, signers, err := loadKeys(signer)
 	if err != nil {
 		return err
@@ -78,7 +82,7 @@ func runNode(ctx context.Context, signer string, addresses []string) error {
 	for _, address := range node.Addrs() {
 		fmt.Printf("Address: %s/p2p/%s\n", address, node.ID())
 	}
-	for len(topic.ListPeers()) < nodeCount-1 {
+	for len(topic.ListPeers()) < readyPeers {
 		select {
 		case <-ctx.Done():
 			return nil
