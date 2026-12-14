@@ -1,0 +1,71 @@
+<svg xmlns='http://www.w3.org/2000/svg' width='336' height='196' viewBox='0 0 336 196' font-family='Helvetica, Arial, sans-serif'>
+<rect width='336' height='196' fill='#ffffff'/>
+<text x='9' y='82.0' font-size='9.5' fill='#191919' text-anchor='middle' transform='rotate(-90 9 82.0)'>Links recovered (recall, %)</text>
+<text x='104.0' y='12.0' font-size='9.5' fill='#191919' text-anchor='middle' font-weight='normal'>(a) Four-neighbor ring</text>
+<line x1='36' x2='172' y1='126.3' y2='126.3' stroke='#e3e3e3' stroke-width='0.8'/>
+<text x='32.0' y='129.3' font-size='8.5' fill='#666666' text-anchor='end' font-weight='normal'>40</text>
+<line x1='36' x2='172' y1='90.9' y2='90.9' stroke='#e3e3e3' stroke-width='0.8'/>
+<text x='32.0' y='93.9' font-size='8.5' fill='#666666' text-anchor='end' font-weight='normal'>60</text>
+<line x1='36' x2='172' y1='55.4' y2='55.4' stroke='#e3e3e3' stroke-width='0.8'/>
+<text x='32.0' y='58.4' font-size='8.5' fill='#666666' text-anchor='end' font-weight='normal'>80</text>
+<line x1='36' x2='172' y1='20.0' y2='20.0' stroke='#e3e3e3' stroke-width='0.8'/>
+<text x='32.0' y='23.0' font-size='8.5' fill='#666666' text-anchor='end' font-weight='normal'>100</text>
+<line x1='36' x2='172' y1='144' y2='144' stroke='#666666' stroke-width='0.8'/>
+<text x='44.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>1</text>
+<text x='74.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>2</text>
+<text x='104.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>5</text>
+<text x='134.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>10</text>
+<text x='164.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>30</text>
+<line x1='36' x2='172' y1='47.6' y2='47.6' stroke='#666666' stroke-width='0.9' stroke-dasharray='1.5 2'/>
+<line x1='36' x2='172' y1='128.8' y2='128.8' stroke='#666666' stroke-width='0.9' stroke-dasharray='4 2.5'/>
+<text x='39.0' y='44.6' font-size='8' fill='#666666' text-anchor='start' font-weight='normal'>reachable 84.4</text>
+<text x='169.0' y='138.8' font-size='8' fill='#666666' text-anchor='end' font-weight='normal'>O0 38.6</text>
+<path d='M44.0,125.4 L74.0,124.0 L104.0,104.1 L134.0,92.5 L164.0,85.7' fill='none' stroke='#8a8a8a' stroke-width='1.4' stroke-linejoin='round'/>
+<circle cx='44.0' cy='125.4' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<circle cx='74.0' cy='124.0' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<circle cx='104.0' cy='104.1' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<circle cx='134.0' cy='92.5' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<circle cx='164.0' cy='85.7' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<path d='M44.0,121.1 L74.0,117.3 L104.0,76.2 L134.0,57.6 L164.0,47.6' fill='none' stroke='#191919' stroke-width='1.4' stroke-linejoin='round'/>
+<circle cx='44.0' cy='121.1' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<circle cx='74.0' cy='117.3' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<circle cx='104.0' cy='76.2' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<circle cx='134.0' cy='57.6' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<circle cx='164.0' cy='47.6' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<text x='262.0' y='12.0' font-size='9.5' fill='#191919' text-anchor='middle' font-weight='normal'>(b) Rewired</text>
+<line x1='194' x2='330' y1='126.3' y2='126.3' stroke='#e3e3e3' stroke-width='0.8'/>
+<line x1='194' x2='330' y1='90.9' y2='90.9' stroke='#e3e3e3' stroke-width='0.8'/>
+<line x1='194' x2='330' y1='55.4' y2='55.4' stroke='#e3e3e3' stroke-width='0.8'/>
+<line x1='194' x2='330' y1='20.0' y2='20.0' stroke='#e3e3e3' stroke-width='0.8'/>
+<line x1='194' x2='330' y1='144' y2='144' stroke='#666666' stroke-width='0.8'/>
+<text x='202.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>1</text>
+<text x='232.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>2</text>
+<text x='262.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>5</text>
+<text x='292.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>10</text>
+<text x='322.0' y='155.0' font-size='8.5' fill='#666666' text-anchor='middle' font-weight='normal'>30</text>
+<line x1='194' x2='330' y1='37.9' y2='37.9' stroke='#666666' stroke-width='0.9' stroke-dasharray='1.5 2'/>
+<line x1='194' x2='330' y1='128.8' y2='128.8' stroke='#666666' stroke-width='0.9' stroke-dasharray='4 2.5'/>
+<text x='197.0' y='34.9' font-size='8' fill='#666666' text-anchor='start' font-weight='normal'>reachable 89.9</text>
+<text x='327.0' y='138.8' font-size='8' fill='#666666' text-anchor='end' font-weight='normal'>O0 38.6</text>
+<path d='M202.0,121.3 L232.0,119.9 L262.0,96.7 L292.0,75.6 L322.0,52.9' fill='none' stroke='#8a8a8a' stroke-width='1.4' stroke-linejoin='round'/>
+<circle cx='202.0' cy='121.3' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<circle cx='232.0' cy='119.9' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<circle cx='262.0' cy='96.7' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<circle cx='292.0' cy='75.6' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<circle cx='322.0' cy='52.9' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<path d='M202.0,119.6 L232.0,117.6 L262.0,89.1 L292.0,64.3 L322.0,37.9' fill='none' stroke='#191919' stroke-width='1.4' stroke-linejoin='round'/>
+<circle cx='202.0' cy='119.6' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<circle cx='232.0' cy='117.6' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<circle cx='262.0' cy='89.1' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<circle cx='292.0' cy='64.3' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<circle cx='322.0' cy='37.9' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<text x='183.0' y='169.0' font-size='9.5' fill='#191919' text-anchor='middle' font-weight='normal'>Per-hop wait (ms)</text>
+<line x1='40' x2='56' y1='185' y2='185' stroke='#191919' stroke-width='1.4'/>
+<circle cx='48' cy='185' r='2.6' fill='#191919' stroke='#191919' stroke-width='1.1'/>
+<text x='61.0' y='188.0' font-size='8.5' fill='#191919' text-anchor='start' font-weight='normal'>O2: all copies</text>
+<line x1='138' x2='154' y1='185' y2='185' stroke='#8a8a8a' stroke-width='1.4'/>
+<circle cx='146' cy='185' r='2.6' fill='#ffffff' stroke='#8a8a8a' stroke-width='1.1'/>
+<text x='159.0' y='188.0' font-size='8.5' fill='#191919' text-anchor='start' font-weight='normal'>O1: first copies</text>
+<line x1='236' x2='252' y1='185' y2='185' stroke='#666666' stroke-width='0.9' stroke-dasharray='1.5 2'/>
+<text x='257.0' y='188.0' font-size='8.5' fill='#191919' text-anchor='start' font-weight='normal'>reachable links</text>
+</svg>

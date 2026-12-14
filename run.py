@@ -2,6 +2,7 @@
 
 import argparse
 import csv
+import json
 from pathlib import Path
 import queue
 import subprocess
@@ -11,9 +12,16 @@ import time
 import uuid
 
 NODE_IDS = "ABCDEFGHIJKLMNOPQRS"
+QUORUM_SIZE = 13
 STARTUP_TIMEOUT_SECONDS = 30
 WARMUP_SECONDS = 2
 QUORUM_TIMEOUT_SECONDS = 5
+
+
+def ring_edges(order, neighbors):
+    """Connect an even number of nearest neighbors around the given circle."""
+    return {tuple(sorted((node, order[(i + step) % len(order)])))
+            for i, node in enumerate(order) for step in range(1, neighbors // 2 + 1)}
 
 
 def main():
@@ -55,13 +63,18 @@ def prepare_run(project, directory):
 class NodeNetwork:
     """Manage the local node processes and their shared output queue."""
 
-    def __init__(self):
-        self.processes = []
+    def __init__(self, node_args=()):
+        self.node_args = list(node_args)  # extra command-line flags for every node
+        self.processes = {}
         self.output = queue.Queue()
         self.last_lines = {}
+        self.addresses = {}
+        self.quorum_signers = {}
 
-    def start(self, binary, directory, neighbors):
-        addresses = {}
+    def start(self, binary, directory, neighbors, *, edges=None, start_order=NODE_IDS, observe=False):
+        addresses = self.addresses
+        if edges is None:
+            edges = ring_edges(NODE_IDS, neighbors)
         ready = set()
         deadline = time.monotonic() + STARTUP_TIMEOUT_SECONDS
 
@@ -76,24 +89,33 @@ class NodeNetwork:
             elif line == "Ready":
                 ready.add(name)
 
-        # The later node dials each ring edge once, including edges across S and A.
-        for index, name in enumerate(NODE_IDS):
-            peers = []
-            for previous, peer in enumerate(NODE_IDS[:index]):
-                gap = index - previous
-                if min(gap, len(NODE_IDS) - gap) <= neighbors // 2:
-                    peers.append(addresses[peer])
-            self._launch_node(binary, directory, name, peers, neighbors)
+        # Dial each edge once, when its second endpoint starts.
+        for name in start_order:
+            peers = [address for peer, address in addresses.items()
+                     if tuple(sorted((name, peer))) in edges]
+            self._launch_node(binary, directory, name, peers, 1 if observe else neighbors, observe)
             while name not in addresses:
                 read_startup_message()
-                print(f"name={name} ready={len(ready)}/{len(NODE_IDS)} addresses={len(addresses)}/{len(NODE_IDS)}", flush=True)
         while len(ready) < len(NODE_IDS):
             read_startup_message()
 
-    def send_event(self, event):
-        for process in self.processes:
+    def send_event(self, event, order=None):
+        if order is None:
+            order = self.processes
+        for name in order:
+            process = self.processes[name]
             process.stdin.write(event + "\n")
             process.stdin.flush()
+
+    def peer_snapshots(self):
+        self.send_event("SNAPSHOT")
+        snapshots = {}
+        deadline = time.monotonic() + 5
+        while len(snapshots) < len(NODE_IDS):
+            name, line, _ = self._receive_until(deadline)
+            if line.startswith("Snapshot: "):
+                snapshots[name] = json.loads(line.removeprefix("Snapshot: "))
+        return snapshots
 
     def collect_quorum_latencies(self, event, started):
         deadline = started + QUORUM_TIMEOUT_SECONDS
@@ -104,16 +126,19 @@ class NodeNetwork:
             except queue.Empty:
                 break
             # Use the first report observed for this event before the cutoff.
-            if line == f"Quorum reached: {event}" and received <= deadline:
+            report, sep, signers = line.partition(" | ")
+            if report == f"Quorum reached: {event}" and received <= deadline:
                 latencies.setdefault(name, (received - started) * 1000)
+                if sep:
+                    self.quorum_signers.setdefault(name, signers.split())
         return latencies
 
     def stop(self):
         # Signal all nodes before waiting for individual processes to exit.
-        for process in self.processes:
+        for process in self.processes.values():
             if process.poll() is None:
                 process.terminate()
-        for process in self.processes:
+        for process in self.processes.values():
             try:
                 process.wait(timeout=5)
             except subprocess.TimeoutExpired:
@@ -121,8 +146,10 @@ class NodeNetwork:
                 process.wait()
             process.stdin.close()
 
-    def _launch_node(self, binary, directory, name, peers, neighbors):
-        command = [binary, "-id", name, "-ready-peers", str(neighbors)]
+    def _launch_node(self, binary, directory, name, peers, neighbors, observe):
+        command = [binary, "-id", name, "-ready-peers", str(neighbors), *self.node_args]
+        if observe:
+            command.append("-observe")
         for address in peers:
             command.extend(["-peer", address])
         process = subprocess.Popen(
@@ -134,7 +161,7 @@ class NodeNetwork:
             text=True,
             bufsize=1,
         )
-        self.processes.append(process)
+        self.processes[name] = process
         threading.Thread(target=self._read_output, args=(name, process), daemon=True).start()
 
     def _read_output(self, name, process):
@@ -153,16 +180,32 @@ class NodeNetwork:
         return name, line, received
 
 
-def write_results(results, event, latencies):
-    """Write one row per node, leaving latency blank for missed quorums."""
-    results.mkdir(exist_ok=True)
-    path = results / f"{event}.csv"
+def write_quorums(path, latencies, signer_sets=None):
+    """Write one row per receiver, with optional first-quorum membership."""
+    header = ["node", "success", "latency_ms"]
+    if signer_sets is not None:
+        header.append("signers")
+    rows = []
+    for name in NODE_IDS:
+        ok = name in latencies
+        row = [name, ok, f"{latencies[name]:.3f}" if ok else ""]
+        if signer_sets is not None:
+            ids = signer_sets.get(name, [])
+            expected = QUORUM_SIZE if ok else 0
+            if len(ids) != expected or len(set(ids)) != expected or set(ids) - set(NODE_IDS):
+                raise ValueError(f"invalid signer set at {name}: {ids}")
+            row.append(" ".join(ids))
+        rows.append(row)
     with path.open("x", newline="") as file:
         writer = csv.writer(file)
-        writer.writerow(["node", "success", "latency_ms"])
-        for name in NODE_IDS:
-            latency = f"{latencies[name]:.3f}" if name in latencies else ""
-            writer.writerow([name, name in latencies, latency])
+        writer.writerow(header)
+        writer.writerows(rows)
+
+
+def write_results(results, event, latencies):
+    results.mkdir(exist_ok=True)
+    path = results / f"{event}.csv"
+    write_quorums(path, latencies)
     return path
 
 

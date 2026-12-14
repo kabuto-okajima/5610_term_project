@@ -1,17 +1,33 @@
-# GossipSub quorum experiment
+# GossipSub topology inference and quorum loss
 
-Requires Go 1.24.3 or later and Python 3. Run:
+A few signers in a 19-peer go-libp2p GossipSub committee (13-of-19 quorum) infer the network wiring from the arrival times of the signatures they receive, then choose at most six absent peers that leave no connected group of 13. Each choice is checked against the recorded wiring.
+
+## Layout
+
+| Path | Contents |
+| --- | --- |
+| `main.go`, `signatures.go`, `trace.go` | Signing peer: publishes its Ed25519 signature, counts distinct signers, and logs every delivered copy |
+| `run.py` | Starts the 19 peers and collects quorum reports; shared by the scripts below |
+| `observe/collect.py` | Runs the three layouts and records per-copy arrival traces |
+| `observe/estimate.py` | Infers links from arrival times and scores the maps (recall, precision) |
+| `observe/attack.py`, `observe/per_launch.py` | Chooses outages on the maps and checks them on the recorded wiring |
+| `observe/startup_check.py` | Live check that the connected-group criterion predicts quorum |
+| `observe/results/` | Summary results (`sweep-*.json`, `cut-*.json`, `startup-check.csv`) |
+| `figures/` | Figure scripts, the worked examples (`examples.json`), and the SVGs |
+| `presentation/final-presentation.pptx` | Final presentation |
+
+## Run
+
+From the repository root, with Go 1.24.3+ and Python 3.10+:
 
 ```sh
-python3 run.py
+python3 -m observe.collect observe/results/run30 --align-ms 300 --hop-delay-ms 30
+python3 -m observe.estimate observe/results/run30
+python3 -m observe.attack halt --recon 4 --samples 80 --seed 0 observe/results/run30
 ```
 
-Use `python3 run.py --neighbors 4` to connect each node to its two nearest neighbors on each side of the A–S ring. The option accepts even totals from 2 to 18 and defaults to 18 (full connectivity).
+The first command runs each of the three layouts with 24 seeds and saves the traces in a new directory. Raw traces are excluded from Git.
 
-The launcher connects 19 local nodes, waits for subscriptions, warms up for 2 seconds, then sends one event. Quorum requires 13 distinct verified signatures; the deadline is 5 seconds.
+Figures: `python3 -m figures.examples` (needs the 30 ms traces), then `python3 figures/make_figures.py`, then `python3 figures/export_pdf.py OUT_DIR PREVIEW_DIR figures/*.svg` (needs Google Chrome).
 
-One CSV in `results/` contains `node`, `success`, and `latency_ms`. Latency runs from launcher dispatch to observing each node's quorum report, including input and reporting overhead. Timeouts have an empty latency field.
-
-The executable and fresh signing keys are temporary. All nodes stop afterward. Existing `keys/` is untouched.
-
-`main.go` runs a node, `signatures.go` verifies and counts signatures, and `run.py` launches and measures the experiment. Check correctness with `go test ./...`.
+Tests: `go test ./...`

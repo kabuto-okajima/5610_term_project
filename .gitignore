@@ -1,6 +1,12 @@
+# Signing keys and the CSVs that run.py writes
 /keys/
 /results/
 
-/docs/legacy/
-/docs/guide.md
-/docs/implementation.md
+# Paper sources (kept locally; the figures are drawn by figures/)
+/paper/
+
+# Raw per-copy traces (regenerate with observe/collect.py); the summary files in observe/results/ are kept
+/observe/results/*/
+
+__pycache__/
+.DS_Store

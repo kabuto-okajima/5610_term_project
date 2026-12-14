@@ -17,6 +17,7 @@ type eventSignature struct {
 	Event     string `json:"event"`
 	Signer    string `json:"signer"`
 	Signature []byte `json:"signature"`
+	Payload   []byte `json:"payload,omitempty"` // random padding (-pad) to emulate large messages
 }
 
 // The keys here are used to sign and verify messages.
